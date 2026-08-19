@@ -3,44 +3,44 @@ import sqlite3
 DB_PATH = "data/charging.db"
 
 QUERIES = {
-    "Antal ärenden per problemkategori": """
-        SELECT issue_category, COUNT(*) AS antal
+    "Ticket count per issue category": """
+        SELECT issue_category, COUNT(*) AS count
         FROM tickets
         GROUP BY issue_category
-        ORDER BY antal DESC;
+        ORDER BY count DESC;
     """,
-    "Genomsnittlig lösningstid (minuter) per kategori": """
-        SELECT issue_category, ROUND(AVG(time_to_resolution_minutes), 1) AS snitt_minuter
+    "Average resolution time (minutes) per category": """
+        SELECT issue_category, ROUND(AVG(time_to_resolution_minutes), 1) AS avg_minutes
         FROM tickets
         GROUP BY issue_category
-        ORDER BY snitt_minuter DESC;
+        ORDER BY avg_minutes DESC;
     """,
-    "Andel eskalerade ärenden per kontakttyp (JOIN)": """
+    "Escalation rate per connector type (JOIN)": """
         SELECT c.connection_type,
-               COUNT(*) AS antal_arenden,
-               ROUND(100.0 * SUM(t.escalated) / COUNT(*), 1) AS andel_eskalerade_procent
+               COUNT(*) AS ticket_count,
+               ROUND(100.0 * SUM(t.escalated) / COUNT(*), 1) AS escalation_rate_percent
         FROM tickets t
         JOIN stations s ON t.station_id = s.id
         JOIN connections c ON c.station_id = s.id
         GROUP BY c.connection_type
-        ORDER BY andel_eskalerade_procent DESC;
+        ORDER BY escalation_rate_percent DESC;
     """,
-    "Städer med flest ärenden (JOIN)": """
-        SELECT s.city, COUNT(*) AS antal_arenden
+    "Cities with the most tickets (JOIN)": """
+        SELECT s.city, COUNT(*) AS ticket_count
         FROM tickets t
         JOIN stations s ON t.station_id = s.id
         WHERE s.city IS NOT NULL
         GROUP BY s.city
-        ORDER BY antal_arenden DESC
+        ORDER BY ticket_count DESC
         LIMIT 10;
     """,
-    "Effektfördelning bland Virtas kontakter": """
+    "Power distribution among Virta connectors": """
         SELECT connection_type,
-               COUNT(*) AS antal,
-               ROUND(AVG(power_kw), 1) AS snitt_kw
+               COUNT(*) AS count,
+               ROUND(AVG(power_kw), 1) AS avg_kw
         FROM connections
         GROUP BY connection_type
-        ORDER BY antal DESC;
+        ORDER BY count DESC;
     """,
 }
 

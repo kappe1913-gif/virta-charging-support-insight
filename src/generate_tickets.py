@@ -4,46 +4,45 @@ from datetime import datetime, timedelta
 
 DB_PATH = "data/charging.db"
 
-random.seed(42)  # reproducerbara resultat
+random.seed(42)  # reproducible results
 
 ISSUES = {
-    "Laddning startar inte": {
-        "root_causes": ["Nätverksfel mot laddaren", "Hårdvarufel i kontakten",
-                         "RFID-tagg registrerades inte", "Användarfel - fel appflöde"],
-        "resolutions": ["Fjärromstart av laddaren", "Guidat kund genom appen på telefon",
-                         "Ersatt/reparerat kontakt på plats",
-                         "Ingen åtgärd behövdes - fungerade vid omförsök"],
+    "Charging won't start": {
+        "root_causes": ["Network error to the charger", "Hardware fault in the connector",
+                         "RFID tag was not registered", "User error - wrong app flow"],
+        "resolutions": ["Remote restart of the charger", "Guided customer through the app by phone",
+                         "Replaced/repaired connector on site",
+                         "No action needed - worked on retry"],
     },
-    "Betalning misslyckades": {
-        "root_causes": ["Betalningsleverantör nere", "Utgånget kort",
-                         "Fel i prissättningsregel", "Dubbeldebitering"],
-        "resolutions": ["Manuell återbetalning", "Kund ombads uppdatera kortuppgifter",
-                         "Eskalerad till betalningsleverantör", "Justerat pris i systemet"],
+    "Payment failed": {
+        "root_causes": ["Payment provider down", "Expired card",
+                         "Pricing rule error", "Duplicate charge"],
+        "resolutions": ["Manual refund", "Customer asked to update card details",
+                         "Escalated to payment provider", "Adjusted price in the system"],
     },
-    "App visar fel status": {
-        "root_causes": ["Fördröjning i datasynk", "Mjukvarubugg i app",
-                         "Laddaren rapporterar fel status till backend"],
-        "resolutions": ["Manuell statuskorrigering", "Guidat kund att starta om appen",
-                         "Eskalerad till utvecklingsteam"],
+    "App shows wrong status": {
+        "root_causes": ["Delay in data sync", "Software bug in the app",
+                         "Charger reports wrong status to backend"],
+        "resolutions": ["Manual status correction", "Guided customer to restart the app",
+                         "Escalated to development team"],
     },
-    "Fel effekt / långsam laddning": {
-        "root_causes": ["Överbelastning i lokalt elnät", "Fordonets egen begränsning",
-                         "Feljusterad effektkurva i laddaren"],
-        "resolutions": ["Förklarat begränsning för kund", "Schemalagd teknikerbesök",
-                         "Fjärrjustering av effektinställning"],
+    "Wrong power / slow charging": {
+        "root_causes": ["Overload on the local power grid", "Vehicle's own limitation",
+                         "Misconfigured power curve on the charger"],
+        "resolutions": ["Explained limitation to customer", "Scheduled technician visit",
+                         "Remote adjustment of power setting"],
     },
-    "Kontakt/kabel skadad": {
-        "root_causes": ["Fysiskt slitage", "Vandalisering", "Tillverkningsfel"],
-        "resolutions": ["Skickad tekniker för byte", "Station avstängd i väntan på reparation"],
+    "Connector/cable damaged": {
+        "root_causes": ["Physical wear", "Vandalism", "Manufacturing defect"],
+        "resolutions": ["Sent technician for replacement", "Station taken offline pending repair"],
     },
 }
 
-CUSTOMER_TYPES = ["Privatperson", "Företag", "Flottkund"]
+CUSTOMER_TYPES = ["Individual", "Business", "Fleet customer"]
 
 def weighted_escalation(root_cause):
-    # Grundorsaker som kräver extern part/tekniker eskaleras oftare
-    if any(word in root_cause for word in
-           ["leverantör", "utvecklingsteam", "tekniker", "Vandalisering", "Tillverkningsfel"]):
+    # Root causes requiring an external party escalate more often
+    if any(word in root_cause for word in ["provider", "Vandalism", "Manufacturing defect"]):
         return random.random() < 0.6
     return random.random() < 0.15
 
@@ -77,7 +76,7 @@ def main():
     station_ids = [row[0] for row in cur.fetchall()]
 
     if not station_ids:
-        raise RuntimeError("Inga stationer hittades - kör build_database.py först.")
+        raise RuntimeError("No stations found - run build_database.py first.")
 
     NUM_TICKETS = 400
 
@@ -110,7 +109,7 @@ def main():
 
     conn.commit()
     conn.close()
-    print(f"Genererade {NUM_TICKETS} syntetiska supportärenden.")
+    print(f"Generated {NUM_TICKETS} synthetic support tickets.")
 
 if __name__ == "__main__":
     main()
