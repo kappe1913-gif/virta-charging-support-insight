@@ -37,7 +37,7 @@ def main():
         stations = json.load(f)
 
     virta_stations = [s for s in stations if is_virta(s)]
-    print(f"Hittade {len(virta_stations)} Virta-stationer av {len(stations)} totalt.")
+    print(f"Found {len(virta_stations)} Virta stations out of {len(stations)} total.")
 
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
@@ -81,7 +81,7 @@ def main():
 
     conn.commit()
     conn.close()
-    print(f"Databas byggd: {DB_PATH}")
+    print(f"Database built: {DB_PATH}")
 
 if __name__ == "__main__":
     main()

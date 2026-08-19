@@ -4,7 +4,7 @@ import requests
 
 API_KEY = os.environ.get("OCM_API_KEY")
 if not API_KEY:
-    raise RuntimeError("Miljövariabeln OCM_API_KEY är inte satt. Se Fas 0 i guiden.")
+    raise RuntimeError("Environment variable OCM_API_KEY is not set. See the README for setup instructions.")
 
 URL = "https://api.openchargemap.io/v3/poi/"
 PARAMS = {
@@ -19,13 +19,14 @@ def main():
     response.raise_for_status()  # kastar fel t.ex. vid 401 (fel nyckel) eller 500
 
     stations = response.json()
-    print(f"Hämtade {len(stations)} laddstationer i Finland.")
+    print(f"Fetched {len(stations)} charging stations in Finland.")
 
     os.makedirs("data/raw", exist_ok=True)
     with open("data/raw/finland_stations.json", "w", encoding="utf-8") as f:
         json.dump(stations, f, ensure_ascii=False, indent=2)
 
-    print("Sparat till data/raw/finland_stations.json")
+    print("Saved to data/raw/finland_stations.json")
 
 if __name__ == "__main__":
     main()
+    
